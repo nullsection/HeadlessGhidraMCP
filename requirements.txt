@@ -1,0 +1,7 @@
+# Direct dependencies
+mcp>=1.0
+pyghidra>=2.0
+
+# Transitive (pulled in by pyghidra) but used directly in read_memory
+# for the JArray(JByte) buffer that fixes the JPype byte[] write-back bug.
+JPype1>=1.5

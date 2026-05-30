@@ -23,8 +23,18 @@ configure a classpath. PyGhidra handles the bridge.
 ## Install
 
 ```bash
-pip install pyghidra "mcp[cli]"
+pip install -r requirements.txt
 ```
+
+Or directly:
+
+```bash
+pip install mcp pyghidra
+```
+
+`JPype1` is a direct dep of `pyghidra` so pip pulls it in automatically;
+it's listed explicitly in `requirements.txt` because the server imports it
+directly in `read_memory`.
 
 Clone or copy this repo somewhere stable. The server is a single file
 (`ghidra_mcp_server.py`); the `tests/` directory is optional.
@@ -43,7 +53,7 @@ your install.
       "type": "stdio",
       "command": "python",
       "args": [
-        "<path2download>/ghidra_mcp_server.py"
+        "C:/Users/<USER>/source/repos/ghidra_headless_mcp/ghidra_mcp_server.py"
       ],
       "env": {
         "GHIDRA_INSTALL_DIR": "C:/Users/<USER>/Downloads/ghidra_12.0.4_PUBLIC/ghidra_12.0.4_PUBLIC",
@@ -155,6 +165,21 @@ is persisted under `<TMP>/ghidra_mcp_projects/<stem>_<pathhash>/`.
   `get_strings`, `search_instructions`) paginate with explicit limits.
 - Mutations are wrapped in Ghidra transactions and rolled back on failure.
 
+## Testing
+
+```bash
+# Pure unit tests — no JVM required, runs in under a second.
+python -m unittest tests.test_pure
+
+# Integration tests — opens a real binary, exercises every tool.
+# Set GHIDRA_INSTALL_DIR and JAVA_HOME first. Default test binary is
+# C:/Windows/System32/notepad.exe; override with MCP_TEST_BINARY.
+python -m unittest tests.test_integration
+```
+
+Integration tests take ~2 minutes the first time (Ghidra warmup + analysis)
+and are near-instant on rerun because the project is cached in `TMP`. Clear
+`<TMP>/ghidra_mcp_projects/` to force a fresh analysis.
 
 ## Notes
 
